@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f54">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sparad krona">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Sparad krona</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d9a521'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23fff3c4' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='700' font-size='24' text-anchor='middle' fill='%235a4100'%3Ekr%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f3ec; --card:#ffffff; --ink:#1d2a24; --muted:#6b7a72; --line:#e6e0d4;
+    --accent:#1f6f54; --accent-soft:#e3f1ea; --accent-ink:#ffffff;
+    --gold:#d9a521; --gold-soft:#fbf1d4; --danger:#b4443a;
+    --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(30,50,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111714; --card:#1a231f; --ink:#eef3ef; --muted:#93a39a; --line:#2a3630;
+      --accent:#3fae86; --accent-soft:#1f3329; --accent-ink:#0b1a13;
+      --gold:#e7b83c; --gold-soft:#3a3018; --danger:#e07067;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 6px;max-width:560px;margin:0 auto}
+  header.top h1{font-size:20px;margin:0;letter-spacing:.2px}
+  main{max-width:560px;margin:0 auto;padding:8px 14px 20px}
+  .tab{display:none}
+  .tab.active{display:block}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px 0;border:1px solid var(--line)}
+  h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* Hero */
+  .hero{background:linear-gradient(145deg,var(--accent),#164d3b);color:#fff;border:none}
+  @media (prefers-color-scheme: dark){.hero{background:linear-gradient(145deg,#1f6f54,#123b2d)}}
+  .hero .label{font-size:13px;opacity:.85;text-transform:uppercase;letter-spacing:.7px}
+  .hero .big{font-size:44px;font-weight:800;margin:4px 0 2px;line-height:1.1}
+  .hero .sub{font-size:14px;opacity:.85}
+  .hero .btn{margin-top:14px;background:#fff;color:#164d3b;width:100%}
+  .hero .btn:disabled{opacity:.45}
+  .hero .totals{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);font-size:13px}
+  .hero .totals b{display:block;font-size:16px;margin-top:2px}
+  .goal{margin-top:12px;font-size:13px}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+  .bar>i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+
+  /* Form */
+  .amount-wrap{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--bg)}
+  .amount-wrap:focus-within{border-color:var(--accent)}
+  .amount-wrap input{flex:1;border:0;background:transparent;font-size:34px;font-weight:700;color:var(--ink);outline:none;min-width:0;padding:4px 0}
+  .amount-wrap span{font-size:20px;color:var(--muted);font-weight:600}
+  input[type=text],input[type=number],input[type=date],input[type=datetime-local],input:not([type]){
+    font:inherit;color:var(--ink)}
+  .field{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--bg);margin-top:10px;outline:none}
+  .field:focus{border-color:var(--accent)}
+  details{margin-top:10px;font-size:14px;color:var(--muted)}
+  details summary{cursor:pointer;padding:4px 0}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:10px}
+  .check input{width:18px;height:18px;accent-color:var(--accent)}
+  .btn{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;transition:transform .08s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);width:100%;margin-top:12px}
+  .btn.ghost{background:var(--accent-soft);color:var(--accent)}
+  .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+  .btn.small{font-size:14px;padding:10px 14px;border-radius:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>.btn{flex:1}
+
+  /* Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:9px 13px;cursor:pointer}
+  .chip b{color:var(--accent);margin-left:4px}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .chip.on b{color:inherit}
+  .presets-head{font-size:13px;color:var(--muted);margin:18px 0 8px}
+
+  /* Lists */
+  .list{list-style:none;margin:0;padding:0}
+  .item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+  .item:first-child{border-top:0}
+  .item .main{flex:1;min-width:0}
+  .item .t{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .m{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .item .amt{font-weight:700;color:var(--accent);white-space:nowrap}
+  .badge{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--gold-soft);color:var(--ink)}
+  .badge.done{background:var(--accent-soft);color:var(--accent)}
+  .x{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:6px 4px;cursor:pointer}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+  .month-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .month-head h3{margin:0;font-size:17px;text-transform:capitalize}
+  .month-head span{font-weight:700;color:var(--accent)}
+  .period-sum{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .period-sum b{font-size:22px;color:var(--accent)}
+  .range{display:flex;gap:8px;margin-top:4px}
+  .range .field{margin-top:8px}
+
+  /* Stats */
+  canvas{width:100%;height:170px;display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--bg);border-radius:14px;padding:12px}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:800;margin-top:4px}
+  .stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .stat .s::first-letter{text-transform:uppercase}
+  .proj p{margin:6px 0;font-size:15px;line-height:1.45}
+  .proj .hl{font-size:26px;font-weight:800;color:var(--gold)}
+  .inline-inputs{display:flex;gap:10px;margin-top:10px}
+  .inline-inputs label{flex:1;font-size:12px;color:var(--muted)}
+  .inline-inputs .field{margin-top:4px}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+
+  /* Nav */
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+  nav.bottom button{flex:1;max-width:140px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border-radius:12px}
+  nav.bottom button svg{width:24px;height:24px}
+  nav.bottom button.active{color:var(--accent)}
+
+  /* Toast */
+  #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:#1d2a24;color:#fff;padding:12px 14px 12px 18px;border-radius:14px;display:flex;align-items:center;gap:14px;
+    font-size:15px;opacity:0;pointer-events:none;transition:all .25s;z-index:20;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  #toast span{white-space:nowrap}
+  #toast button{border:0;background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px}
+  .warn{background:#fde8e6;color:#8a2b23;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+  .pop{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="30" fill="#d9a521"/>
+    <circle cx="32" cy="32" r="23" fill="none" stroke="#fff3c4" stroke-width="3"/>
+    <text x="32" y="41" font-family="Arial" font-weight="700" font-size="24" text-anchor="middle" fill="#5a4100">kr</text>
+  </svg>
+  <h1>Sparad krona</h1>
+</header>
+
+<main>
+  <div id="storageWarn" class="warn" hidden>Data kunde inte sparas i den här webbläsaren (t.ex. privat läge). Det du lägger till försvinner när sidan stängs.</div>
+
+  <!-- SPARA -->
+  <section id="tab-spara" class="tab active">
+    <div class="card hero">
+      <div class="label">Redo att föra över</div>
+      <div class="big num" id="pendingSum">0 kr</div>
+      <div class="sub" id="pendingSub">Inga besparingar ännu</div>
+      <button class="btn" id="transferBtn" disabled>Jag har fört över</button>
+      <div class="goal" id="goalBox" hidden>
+        <div style="display:flex;justify-content:space-between"><span id="goalLabel"></span><span id="goalPct"></span></div>
+        <div class="bar"><i id="goalBar" style="width:0"></i></div>
+      </div>
+      <div class="totals">
+        <div>Totalt sparat<b class="num" id="totalAll">0 kr</b></div>
+        <div style="text-align:right">Fört till sparkontot<b class="num" id="totalTransferred">0 kr</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lägg till besparing</h2>
+      <form id="addForm" autocomplete="off">
+        <label class="amount-wrap">
+          <input id="amt" inputmode="decimal" placeholder="0" aria-label="Belopp">
+          <span>kr</span>
+        </label>
+        <input class="field" id="note" type="text" placeholder="Vad sparade du på? (valfritt)" maxlength="80">
+        <details id="timeBox">
+          <summary>Annan tid än nu</summary>
+          <input class="field" type="datetime-local" id="when">
+        </details>
+        <label class="check"><input type="checkbox" id="asPreset"> Spara också som snabbval</label>
+        <button class="btn primary" type="submit">Spara besparing</button>
+      </form>
+      <div class="presets-head">Snabbval: ett tryck sparar direkt</div>
+      <div id="presets" class="chips"></div>
+    </div>
+
+    <div class="card">
+      <h2>Senaste</h2>
+      <ul id="recent" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- HISTORIK -->
+  <section id="tab-historik" class="tab">
+    <div class="card">
+      <h2>Period</h2>
+      <div class="chips" id="periodChips">
+        <button class="chip on" data-p="month">Denna månad</button>
+        <button class="chip" data-p="prev">Förra månaden</button>
+        <button class="chip" data-p="year">I år</button>
+        <button class="chip" data-p="all">Allt</button>
+        <button class="chip" data-p="custom">Välj datum</button>
+      </div>
+      <div class="range" id="customRange" hidden>
+        <input class="field" type="date" id="from" aria-label="Från">
+        <input class="field" type="date" id="to" aria-label="Till">
+      </div>
+      <div class="period-sum">
+        <div><div style="font-size:13px;color:var(--muted)">Sparat under perioden</div><b class="num" id="periodSum">0 kr</b></div>
+        <div style="text-align:right"><div style="font-size:13px;color:var(--muted)">Antal</div><b class="num" id="periodCount" style="color:var(--ink)">0</b></div>
+      </div>
+    </div>
+    <div id="historyList"></div>
+    <div class="card">
+      <h2>Överföringar till sparkontot</h2>
+      <ul id="transferList" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- STATISTIK -->
+  <section id="tab-statistik" class="tab">
+    <div class="card">
+      <h2>Sparat per månad</h2>
+      <canvas id="chart"></canvas>
+    </div>
+    <div class="card">
+      <h2>Översikt</h2>
+      <div class="grid" id="statGrid"></div>
+    </div>
+    <div class="card proj">
+      <h2>Om takten håller i sig</h2>
+      <div id="projBody"></div>
+      <div class="inline-inputs">
+        <label>Avkastning per år (%)<input class="field" type="number" id="projRate" value="7" min="0" max="30" step="0.5"></label>
+        <label>Antal år<input class="field" type="number" id="projYears" value="10" min="1" max="50" step="1"></label>
+      </div>
+      <div class="note">Räkneexempel, inte en prognos. Utgår från vad du sparat de senaste 30 dagarna och antar att samma belopp sätts in varje månad med ränta på ränta.</div>
+    </div>
+  </section>
+
+  <!-- MER -->
+  <section id="tab-mer" class="tab">
+    <div class="card">
+      <h2>Snabbval</h2>
+      <ul id="presetList" class="list"></ul>
+      <div class="row" style="margin-top:10px">
+        <input class="field" id="pLabel" type="text" placeholder="Namn, t.ex. Skippade läsken" style="flex:2;margin-top:0">
+        <input class="field" id="pAmt" inputmode="decimal" placeholder="kr" style="flex:1;margin-top:0">
+      </div>
+      <button class="btn ghost small" id="pAdd" style="margin-top:10px;width:100%">Lägg till snabbval</button>
+    </div>
+
+    <div class="card">
+      <h2>Sparmål</h2>
+      <div class="row">
+        <input class="field" id="goalInput" inputmode="decimal" placeholder="t.ex. 5000" style="flex:2;margin-top:0">
+        <button class="btn ghost small" id="goalSave" style="flex:1">Spara mål</button>
+      </div>
+      <div class="note">Målet jämförs med allt du sparat totalt. Lämna tomt och spara för att ta bort målet.</div>
+    </div>
+
+    <div class="card">
+      <h2>Backup</h2>
+      <div class="note" id="backupInfo" style="margin-top:0;margin-bottom:10px"></div>
+      <div class="row">
+        <button class="btn ghost small" id="exportJson">Exportera backup</button>
+        <button class="btn ghost small" id="importBtn">Importera backup</button>
+      </div>
+      <button class="btn ghost small" id="exportCsv" style="width:100%;margin-top:8px">Exportera till Excel (CSV)</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="card">
+      <h2>Om appen</h2>
+      <div class="note" style="margin-top:0">All data sparas bara i den här webbläsaren på den här enheten. Inget skickas någonstans. Lägg till sidan på hemskärmen och gör en backup då och då, annars kan webbläsaren radera datan om du rensar webbhistoriken.</div>
+      <button class="btn danger small" id="wipe" style="width:100%;margin-top:14px">Radera all data</button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button data-tab="spara" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Spara
+  </button>
+  <button data-tab="historik">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Historik
+  </button>
+  <button data-tab="statistik">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistik
+  </button>
+  <button data-tab="mer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mer
+  </button>
+</nav>
+
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" hidden>Ångra</button></div>
+
+<script>
+(function(){
+  'use strict';
+  const KEY = 'sparadKrona.v1';
+  const $ = s => document.querySelector(s);
+
+  // ---------- Formattering ----------
+  const krFmt = new Intl.NumberFormat('sv-SE',{style:'currency',currency:'SEK',minimumFractionDigits:0,maximumFractionDigits:2});
+  const krFmt2 = new Intl.NumberFormat('sv-SE',{style:'currency',currency:'SEK',minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmt = ore => ((ore||0) % 100 === 0 ? krFmt : krFmt2).format((ore||0)/100);
+  const dayFmt = new Intl.DateTimeFormat('sv-SE',{weekday:'short',day:'numeric',month:'short'});
+  const timeFmt = new Intl.DateTimeFormat('sv-SE',{hour:'2-digit',minute:'2-digit'});
+  const monthFmt = new Intl.DateTimeFormat('sv-SE',{month:'long',year:'numeric'});
+  const shortMonthFmt = new Intl.DateTimeFormat('sv-SE',{month:'short'});
+  const fullDateFmt = new Intl.DateTimeFormat('sv-SE',{day:'numeric',month:'short',year:'numeric'});
+
+  function parseKr(str){
+    if(str == null) return null;
+    const s = String(str).replace(/\s|kr/gi,'').replace(',','.');
+    if(!s) return null;
+    const n = Number(s);
+    if(!isFinite(n) || n <= 0 || n > 10000000) return null;
+    return Math.round(n*100);
+  }
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const pad = n => String(n).padStart(2,'0');
+  const mkey = d => d.getFullYear() + '-' + pad(d.getMonth()+1);
+  const dkey = d => mkey(d) + '-' + pad(d.getDate());
+  const nowLocalInput = () => { const d = new Date(); return dkey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); };
+  const parseDateInput = s => { const [Y,M,D] = s.split('-').map(Number); return new Date(Y,M-1,D); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- Lagring ----------
+  const defaults = () => ({
+    entries: [],
+    presets: [
+      {id:uid(), label:'Skippade läsken', ore:2000},
+      {id:uid(), label:'Matlåda istället för lunch ute', ore:3000},
+      {id:uid(), label:'Kaffe hemifrån', ore:2500}
+    ],
+    transfers: [],
+    goal: 0,
+    lastBackup: 0
+  });
+
+  function normalize(s){
+    const d = defaults();
+    if(!s || typeof s !== 'object') return d;
+    return {
+      entries: Array.isArray(s.entries) ? s.entries.filter(e => e && Number.isFinite(e.ore) && e.ore > 0 && Number.isFinite(e.ts))
+        .map(e => ({id:String(e.id||uid()), ore:Math.round(e.ore), note:String(e.note||''), ts:e.ts, tx:e.tx||null})) : [],
+      presets: Array.isArray(s.presets) ? s.presets.filter(p => p && Number.isFinite(p.ore) && p.ore > 0)
+        .map(p => ({id:String(p.id||uid()), label:String(p.label||'Besparing'), ore:Math.round(p.ore)})) : d.presets,
+      transfers: Array.isArray(s.transfers) ? s.transfers.filter(t => t && Number.isFinite(t.ore) && Number.isFinite(t.ts)) : [],
+      goal: Number(s.goal) > 0 ? Math.round(Number(s.goal)) : 0,
+      lastBackup: Number(s.lastBackup) || 0
+    };
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      return raw ? normalize(JSON.parse(raw)) : defaults();
+    }catch(e){ return defaults(); }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); $('#storageWarn').hidden = true; }
+    catch(e){ $('#storageWarn').hidden = false; }
+  }
+
+  let state = load();
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+  // ---------- Toast ----------
+  let toastTimer = null, undoFn = null;
+  function toast(msg, undo){
+    $('#toastMsg').textContent = msg;
+    undoFn = undo || null;
+    $('#toastUndo').hidden = !undo;
+    $('#toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('#toast').classList.remove('show'); undoFn = null; }, undo ? 5000 : 2500);
+  }
+  $('#toastUndo').addEventListener('click', () => {
+    if(undoFn){ undoFn(); undoFn = null; }
+    $('#toast').classList.remove('show');
+  });
+
+  // ---------- Beräkningar ----------
+  const sum = arr => arr.reduce((a,e) => a + e.ore, 0);
+  const pending = () => state.entries.filter(e => !e.tx);
+  const sortedEntries = () => state.entries.slice().sort((a,b) => b.ts - a.ts);
+
+  // ---------- Åtgärder ----------
+  function addEntry(ore, note, ts){
+    const e = {id:uid(), ore, note:(note||'').trim(), ts: ts || Date.now(), tx:null};
+    state.entries.push(e);
+    save(); render();
+    const big = $('#pendingSum'); big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop');
+    toast('+' + fmt(ore) + ' sparat', () => {
+      state.entries = state.entries.filter(x => x.id !== e.id);
+      save(); render();
+    });
+  }
+
+  function deleteEntry(id){
+    const idx = state.entries.findIndex(e => e.id === id);
+    if(idx < 0) return;
+    const [removed] = state.entries.splice(idx,1);
+    // Om posten ingick i en överföring, justera överföringens summa
+    if(removed.tx){
+      const t = state.transfers.find(t => t.id === removed.tx);
+      if(t){ t.ore -= removed.ore; t.count -= 1; if(t.count <= 0) state.transfers = state.transfers.filter(x => x !== t); }
+    }
+    save(); render();
+    toast('Besparing borttagen', () => {
+      state.entries.push(removed);
+      if(removed.tx){
+        let t = state.transfers.find(t => t.id === removed.tx);
+        if(t){ t.ore += removed.ore; t.count += 1; }
+        else removed.tx = null;
+      }
+      save(); render();
+    });
+  }
+
+  function markTransferred(){
+    const p = pending();
+    if(!p.length) return;
+    const total = sum(p);
+    if(!confirm('Markera ' + fmt(total) + ' som överfört till ditt sparkonto?')) return;
+    const t = {id:uid(), ts:Date.now(), ore:total, count:p.length};
+    state.transfers.push(t);
+    p.forEach(e => e.tx = t.id);
+    save(); render();
+    toast(fmt(total) + ' markerat som överfört', () => {
+      state.entries.forEach(e => { if(e.tx === t.id) e.tx = null; });
+      state.transfers = state.transfers.filter(x => x.id !== t.id);
+      save(); render();
+    });
+  }
+
+  // ---------- Rendering ----------
+  function entryRow(e, showDelete){
+    const d = new Date(e.ts);
+    const badge = e.tx ? '<span class="badge done">Överförd</span>' : '<span class="badge">Ej överförd</span>';
+    return '<li class="item">' +
+      '<div class="main"><div class="t">' + esc(e.note || 'Besparing') + '</div>' +
+      '<div class="m">' + esc(dayFmt.format(d)) + ' · ' + esc(timeFmt.format(d)) + ' ' + badge + '</div></div>' +
+      '<div class="amt num">+' + esc(fmt(e.ore)) + '</div>' +
+      (showDelete ? '<button class="x" data-del="' + esc(e.id) + '" aria-label="Ta bort">×</button>' : '') +
+      '</li>';
+  }
+
+  function renderHero(){
+    const p = pending();
+    const pSum = sum(p);
+    $('#pendingSum').textContent = fmt(pSum);
+    const lastT = state.transfers.slice().sort((a,b) => b.ts - a.ts)[0];
+    if(!state.entries.length) $('#pendingSub').textContent = 'Inga besparingar ännu. Lägg till din första nedan!';
+    else $('#pendingSub').textContent = p.length + (p.length === 1 ? ' besparing' : ' besparingar') +
+      (lastT ? ' sedan senaste överföringen (' + fullDateFmt.format(new Date(lastT.ts)) + ')' : ' hittills');
+    const btn = $('#transferBtn');
+    btn.disabled = pSum <= 0;
+    btn.textContent = pSum > 0 ? 'Jag har fört över ' + fmt(pSum) : 'Jag har fört över';
+    const total = sum(state.entries);
+    $('#totalAll').textContent = fmt(total);
+    $('#totalTransferred').textContent = fmt(total - pSum);
+    if(state.goal > 0){
+      $('#goalBox').hidden = false;
+      const pct = Math.min(100, Math.round(total / state.goal * 100));
+      $('#goalLabel').textContent = 'Mål: ' + fmt(state.goal);
+      $('#goalPct').textContent = pct + ' %';
+      $('#goalBar').style.width = pct + '%';
+    } else $('#goalBox').hidden = true;
+  }
+
+  function renderPresets(){
+    const box = $('#presets');
+    if(!state.presets.length){ box.innerHTML = '<div class="empty" style="padding:4px 0">Inga snabbval. Lägg till under Mer.</div>'; }
+    else box.innerHTML = state.presets.map(p =>
+      '<button class="chip" data-preset="' + esc(p.id) + '">' + esc(p.label) + '<b>+' + esc(fmt(p.ore)) + '</b></button>').join('');
+    const list = $('#presetList');
+    list.innerHTML = state.presets.length ? state.presets.map(p =>
+      '<li class="item"><div class="main"><div class="t">' + esc(p.label) + '</div></div>' +
+      '<div class="amt num">' + esc(fmt(p.ore)) + '</div>' +
+      '<button class="x" data-delpreset="' + esc(p.id) + '" aria-label="Ta bort">×</button></li>').join('')
+      : '<li class="empty">Inga snabbval ännu</li>';
+  }
+
+  function renderRecent(){
+    const r = sortedEntries().slice(0,5);
+    $('#recent').innerHTML = r.length ? r.map(e => entryRow(e, true)).join('') : '<li class="empty">Här dyker dina besparingar upp</li>';
+  }
+
+  // Period
+  let period = 'month';
+  function periodRange(){
+    const n = new Date(), y = n.getFullYear(), m = n.getMonth();
+    switch(period){
+      case 'month': return [new Date(y,m,1).getTime(), new Date(y,m+1,1).getTime()];
+      case 'prev':  return [new Date(y,m-1,1).getTime(), new Date(y,m,1).getTime()];
+      case 'year':  return [new Date(y,0,1).getTime(), new Date(y+1,0,1).getTime()];
+      case 'custom':{
+        const f = $('#from').value, t = $('#to').value;
+        const start = f ? parseDateInput(f).getTime() : -Infinity;
+        let end = Infinity;
+        if(t){ const d = parseDateInput(t); d.setDate(d.getDate()+1); end = d.getTime(); }
+        return [start, end];
+      }
+      default: return [-Infinity, Infinity];
+    }
+  }
+
+  function renderHistory(){
+    const [a,b] = periodRange();
+    const list = sortedEntries().filter(e => e.ts >= a && e.ts < b);
+    $('#periodSum').textContent = fmt(sum(list));
+    $('#periodCount').textContent = list.length;
+    if(!list.length){
+      $('#historyList').innerHTML = '<div class="card"><div class="empty">Inga besparingar under perioden</div></div>';
+    } else {
+      const groups = new Map();
+      list.forEach(e => {
+        const k = mkey(new Date(e.ts));
+        if(!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(e);
+      });
+      let html = '';
+      groups.forEach((arr) => {
+        const d = new Date(arr[0].ts);
+        html += '<div class="card"><div class="month-head"><h3>' + esc(monthFmt.format(d)) + '</h3><span class="num">' + esc(fmt(sum(arr))) + '</span></div>' +
+          '<ul class="list">' + arr.map(e => entryRow(e, true)).join('') + '</ul></div>';
+      });
+      $('#historyList').innerHTML = html;
+    }
+    const tr = state.transfers.slice().sort((a,b) => b.ts - a.ts);
+    $('#transferList').innerHTML = tr.length ? tr.map(t =>
+      '<li class="item"><div class="main"><div class="t">' + esc(fullDateFmt.format(new Date(t.ts))) + '</div>' +
+      '<div class="m">' + t.count + (t.count === 1 ? ' besparing' : ' besparingar') + '</div></div>' +
+      '<div class="amt num">' + esc(fmt(t.ore)) + '</div></li>').join('')
+      : '<li class="empty">Inga överföringar ännu</li>';
+  }
+
+  function monthBuckets(count){
+    const now = new Date(), out = [], map = {};
+    for(let i = count-1; i >= 0; i--){
+      const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+      const o = {key:mkey(d), date:d, ore:0};
+      out.push(o); map[o.key] = o;
+    }
+    state.entries.forEach(e => { const o = map[mkey(new Date(e.ts))]; if(o) o.ore += e.ore; });
+    return out;
+  }
+
+  function drawChart(){
+    const c = $('#chart');
+    const w = c.clientWidth; if(!w) return;
+    const h = 170, dpr = window.devicePixelRatio || 1;
+    c.width = w*dpr; c.height = h*dpr;
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    const cs = getComputedStyle(document.documentElement);
+    const accent = cs.getPropertyValue('--accent').trim();
+    const gold = cs.getPropertyValue('--gold').trim();
+    const muted = cs.getPropertyValue('--muted').trim();
+    const line = cs.getPropertyValue('--line').trim();
+    const ink = cs.getPropertyValue('--ink').trim();
+    const months = monthBuckets(12);
+    const max = Math.max(1, ...months.map(m => m.ore));
+    const padT = 22, padB = 24, bw = w/12;
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, h-padB+.5); ctx.lineTo(w, h-padB+.5); ctx.stroke();
+    ctx.font = '11px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center';
+    months.forEach((m,i) => {
+      const bh = (h-padB-padT) * m.ore / max;
+      const x = i*bw + bw*0.2, bwid = bw*0.6, y = h-padB-bh;
+      if(bh > 0){
+        const r = Math.min(5, bwid/2, bh);
+        ctx.fillStyle = i === 11 ? gold : accent;
+        ctx.beginPath();
+        ctx.moveTo(x, h-padB); ctx.lineTo(x, y+r);
+        ctx.quadraticCurveTo(x, y, x+r, y); ctx.lineTo(x+bwid-r, y);
+        ctx.quadraticCurveTo(x+bwid, y, x+bwid, y+r); ctx.lineTo(x+bwid, h-padB);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = muted;
+      ctx.fillText(shortMonthFmt.format(m.date).replace('.',''), i*bw + bw/2, h-7);
+      if(i === 11 && m.ore > 0){
+        ctx.fillStyle = ink; ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(fmt(m.ore), w-2, Math.max(12, y-6));
+      }
+    });
+  }
+
+  function streak(){
+    const days = new Set(state.entries.map(e => dkey(new Date(e.ts))));
+    const d = new Date();
+    if(!days.has(dkey(d))) d.setDate(d.getDate()-1);
+    let n = 0;
+    while(days.has(dkey(d))){ n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+
+  function renderStats(){
+    const total = sum(state.entries), count = state.entries.length;
+    const thisMonth = monthBuckets(1)[0].ore;
+    const all = {};
+    state.entries.forEach(e => { const k = mkey(new Date(e.ts)); all[k] = (all[k]||0) + e.ore; });
+    let bestK = null; Object.keys(all).forEach(k => { if(!bestK || all[k] > all[bestK]) bestK = k; });
+    const bestLabel = bestK ? monthFmt.format(new Date(+bestK.slice(0,4), +bestK.slice(5)-1, 1)) : '–';
+    const s = streak();
+    const stats = [
+      ['Totalt sparat', fmt(total), ''],
+      ['Denna månad', fmt(thisMonth), ''],
+      ['Antal besparingar', String(count), ''],
+      ['Snitt per besparing', count ? fmt(Math.round(total/count)) : '–', ''],
+      ['Bästa månad', bestK ? fmt(all[bestK]) : '–', bestK ? bestLabel : ''],
+      ['Dagar i rad', String(s), s ? (s === 1 ? 'dag med besparing' : 'dagar med besparing') : 'spara idag för att starta']
+    ];
+    $('#statGrid').innerHTML = stats.map(([k,v,sub]) =>
+      '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v num">' + esc(v) + '</div>' +
+      (sub ? '<div class="s">' + esc(sub) + '</div>' : '') + '</div>').join('');
+    renderProjection();
+  }
+
+  function renderProjection(){
+    const since = Date.now() - 30*24*3600*1000;
+    const monthly = sum(state.entries.filter(e => e.ts >= since));
+    const body = $('#projBody');
+    if(monthly <= 0){ body.innerHTML = '<p class="empty">Spara något för att se hur det kan växa.</p>'; return; }
+    const rate = Math.max(0, parseFloat($('#projRate').value) || 0);
+    const years = Math.min(50, Math.max(1, parseInt($('#projYears').value) || 10));
+    const r = rate/100/12, n = years*12;
+    const fv = r > 0 ? monthly * (Math.pow(1+r, n) - 1) / r : monthly * n;
+    const paidIn = monthly * n;
+    body.innerHTML =
+      '<p>Senaste 30 dagarna: <b class="num">' + esc(fmt(monthly)) + '</b>, alltså ungefär <b class="num">' + esc(fmt(monthly*12)) + '</b> per år.</p>' +
+      '<p>Om du sätter in det varje månad i ' + years + ' år med ' + esc(String(rate).replace('.',',')) + ' % årlig avkastning:</p>' +
+      '<p class="hl num">' + esc(fmt(Math.round(fv/100)*100)) + '</p>' +
+      '<p style="font-size:13px;color:var(--muted)">Varav insatt: ' + esc(fmt(Math.round(paidIn/100)*100)) +
+      ' · Avkastning: ' + esc(fmt(Math.round((fv-paidIn)/100)*100)) + '</p>';
+  }
+
+  function renderSettings(){
+    $('#goalInput').value = state.goal ? String(state.goal/100).replace('.',',') : '';
+    $('#backupInfo').textContent = state.lastBackup
+      ? 'Senaste backup: ' + fullDateFmt.format(new Date(state.lastBackup))
+      : 'Du har inte gjort någon backup än.';
+  }
+
+  function render(){
+    renderHero(); renderPresets(); renderRecent(); renderHistory(); renderStats(); renderSettings();
+    if(currentTab === 'statistik') drawChart();
+  }
+
+  // ---------- Händelser ----------
+  let currentTab = 'spara';
+  document.querySelectorAll('nav.bottom button').forEach(b => b.addEventListener('click', () => {
+    currentTab = b.dataset.tab;
+    document.querySelectorAll('nav.bottom button').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + currentTab));
+    window.scrollTo(0,0);
+    if(currentTab === 'statistik') drawChart();
+  }));
+  window.addEventListener('resize', () => { if(currentTab === 'statistik') drawChart(); });
+
+  $('#timeBox').addEventListener('toggle', () => { if($('#timeBox').open && !$('#when').value) $('#when').value = nowLocalInput(); });
+
+  $('#addForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const ore = parseKr($('#amt').value);
+    if(ore == null){ toast('Skriv ett belopp, t.ex. 20'); $('#amt').focus(); return; }
+    const note = $('#note').value;
+    let ts = Date.now();
+    if($('#timeBox').open && $('#when').value){
+      const t = new Date($('#when').value).getTime();
+      if(Number.isFinite(t)) ts = t;
+    }
+    if($('#asPreset').checked){
+      state.presets.push({id:uid(), label: note.trim() || 'Besparing', ore});
+    }
+    addEntry(ore, note, ts);
+    $('#amt').value = ''; $('#note').value = ''; $('#asPreset').checked = false;
+    $('#when').value = ''; $('#timeBox').open = false;
+    $('#amt').blur(); $('#note').blur();
+  });
+
+  document.addEventListener('click', ev => {
+    const pBtn = ev.target.closest('[data-preset]');
+    if(pBtn){
+      const p = state.presets.find(x => x.id === pBtn.dataset.preset);
+      if(p) addEntry(p.ore, p.label, Date.now());
+      return;
+    }
+    const del = ev.target.closest('[data-del]');
+    if(del){ deleteEntry(del.dataset.del); return; }
+    const dp = ev.target.closest('[data-delpreset]');
+    if(dp){
+      const idx = state.presets.findIndex(x => x.id === dp.dataset.delpreset);
+      if(idx >= 0){
+        const [removed] = state.presets.splice(idx,1);
+        save(); render();
+        toast('Snabbval borttaget', () => { state.presets.splice(idx,0,removed); save(); render(); });
+      }
+    }
+  });
+
+  $('#transferBtn').addEventListener('click', markTransferred);
+
+  $('#periodChips').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-p]'); if(!b) return;
+    period = b.dataset.p;
+    document.querySelectorAll('#periodChips .chip').forEach(x => x.classList.toggle('on', x === b));
+    $('#customRange').hidden = period !== 'custom';
+    if(period === 'custom' && !$('#from').value){
+      const n = new Date();
+      $('#from').value = dkey(new Date(n.getFullYear(), n.getMonth(), 1));
+      $('#to').value = dkey(n);
+    }
+    renderHistory();
+  });
+  $('#from').addEventListener('change', renderHistory);
+  $('#to').addEventListener('change', renderHistory);
+
+  $('#projRate').addEventListener('input', renderProjection);
+  $('#projYears').addEventListener('input', renderProjection);
+
+  $('#pAdd').addEventListener('click', () => {
+    const label = $('#pLabel').value.trim();
+    const ore = parseKr($('#pAmt').value);
+    if(!label){ toast('Ge snabbvalet ett namn'); return; }
+    if(ore == null){ toast('Skriv ett belopp'); return; }
+    state.presets.push({id:uid(), label, ore});
+    $('#pLabel').value = ''; $('#pAmt').value = '';
+    save(); render(); toast('Snabbval tillagt');
+  });
+
+  $('#goalSave').addEventListener('click', () => {
+    const v = $('#goalInput').value.trim();
+    if(!v){ state.goal = 0; save(); render(); toast('Målet borttaget'); return; }
+    const ore = parseKr(v);
+    if(ore == null){ toast('Skriv ett giltigt belopp'); return; }
+    state.goal = ore; save(); render(); toast('Mål sparat: ' + fmt(ore));
+  });
+
+  // ---------- Backup ----------
+  function download(name, content, type){
+    const blob = new Blob([content], {type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  $('#exportJson').addEventListener('click', () => {
+    state.lastBackup = Date.now(); save();
+    download('sparad-krona-backup-' + dkey(new Date()) + '.json', JSON.stringify(state, null, 2), 'application/json');
+    renderSettings();
+  });
+  $('#exportCsv').addEventListener('click', () => {
+    const rows = [['Datum','Tid','Belopp (kr)','Kommentar','Överförd']];
+    sortedEntries().reverse().forEach(e => {
+      const d = new Date(e.ts);
+      rows.push([dkey(d), pad(d.getHours())+':'+pad(d.getMinutes()), (e.ore/100).toFixed(2).replace('.',','),
+        e.note, e.tx ? 'Ja' : 'Nej']);
+    });
+    const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(';')).join('\r\n');
+    download('sparad-krona-' + dkey(new Date()) + '.csv', csv, 'text/csv;charset=utf-8');
+  });
+  $('#importBtn').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', ev => {
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = normalize(JSON.parse(reader.result));
+        if(!confirm('Ersätta nuvarande data med backupen?\n' + data.entries.length + ' besparingar, totalt ' + fmt(sum(data.entries)) + '.')) return;
+        state = data; save(); render(); toast('Backup återställd');
+      }catch(e){ toast('Filen kunde inte läsas'); }
+      ev.target.value = '';
+    };
+    reader.readAsText(f);
+  });
+  $('#wipe').addEventListener('click', () => {
+    if(!confirm('Radera ALL data? Gör gärna en backup först.')) return;
+    if(!confirm('Är du helt säker? Det går inte att ångra.')) return;
+    state = defaults(); save(); render(); toast('All data raderad');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
